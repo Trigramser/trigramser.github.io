@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>累加计算器 · 粘贴求和</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #e9f0f7 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: 40px;
+            box-shadow: 0 25px 45px -12px rgba(0, 20, 40, 0.35), 0 2px 8px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 700px;
+            padding: 32px 28px 36px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.2s;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: #1e3c5c;
+            margin-top: 0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        h1 span {
+            background: #2e5f8a;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 60px;
+            letter-spacing: 0.3px;
+            background: #1d4c77;
+            box-shadow: 0 4px 8px rgba(0, 60, 120, 0.15);
+        }
+        .subhead {
+            color: #3d5f7c;
+            font-size: 0.95rem;
+            margin-bottom: 28px;
+            border-left: 4px solid #7fa9c7;
+            padding-left: 16px;
+            font-weight: 400;
+            background: rgba(127, 169, 199, 0.08);
+            border-radius: 0 8px 8px 0;
+            line-height: 1.4;
+        }
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+        label {
+            font-weight: 500;
+            color: #1e3c5c;
+            font-size: 1rem;
+            letter-spacing: 0.2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        label i {
+            font-style: normal;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        textarea {
+            width: 100%;
+            padding: 20px 22px;
+            font-size: 1rem;
+            line-height: 1.6;
+            border: 2px solid #d5e2ed;
+            border-radius: 24px;
+            background: white;
+            resize: vertical;
+            min-height: 200px;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            transition: border 0.15s, box-shadow 0.2s;
+            color: #143550;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.01);
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #3d7ea6;
+            box-shadow: 0 0 0 5px rgba(61, 126, 166, 0.15);
+        }
+        textarea::placeholder {
+            color: #98b2c7;
+            font-weight: 300;
+            font-size: 0.95rem;
+        }
+        .action-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 14px;
+            margin-top: 8px;
+        }
+        button {
+            background: white;
+            border: 1.5px solid #cbdae6;
+            padding: 12px 26px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1e3c5c;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            letter-spacing: 0.3px;
+        }
+        button:hover {
+            background: #f0f6fc;
+            border-color: #7fa9c7;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 18px -10px rgba(27, 70, 110, 0.2);
+        }
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .primary-btn {
+            background: #1d4c77;
+            border: 1.5px solid #1d4c77;
+            color: white;
+            box-shadow: 0 8px 18px -6px rgba(20, 70, 120, 0.4);
+        }
+        .primary-btn:hover {
+            background: #256094;
+            border-color: #256094;
+            box-shadow: 0 12px 22px -10px #1d4c77;
+        }
+        .result-panel {
+            background: #ffffffdb;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 24px 28px;
+            margin-top: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 28px -10px rgba(0, 30, 60, 0.15);
+            transition: background 0.2s;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .result-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1e3c5c;
+            font-weight: 500;
+            font-size: 1.1rem;
+            letter-spacing: 0.2px;
+        }
+        .result-label i {
+            font-style: normal;
+            font-size: 1.5rem;
+        }
+        .result-value {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #0f2d44;
+            line-height: 1.2;
+            word-break: break-all;
+            text-align: right;
+            letter-spacing: -0.01em;
+            background: #e3eef9;
+            padding: 6px 24px;
+            border-radius: 60px;
+            border: 1px solid #b9d2e9;
+            box-shadow: inset 0 1px 4px rgba(255,255,255,0.8), 0 3px 8px rgba(0,0,0,0.02);
+            transition: all 0.2s;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .result-value small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #436785;
+            margin-left: 8px;
+            opacity: 0.8;
+        }
+        .copy-btn {
+            background: #e3eef9;
+            border: 1px solid #aac2d9;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            color: #1e3c5c;
+            gap: 6px;
+            box-shadow: none;
+        }
+        .copy-btn:hover {
+            background: #d4e3f0;
+            border-color: #7fa9c7;
+            transform: translateY(-1px);
+        }
+        .copy-feedback {
+            font-size: 0.9rem;
+            color: #1d6b3c;
+            font-weight: 500;
+            margin-left: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .copy-feedback.show {
+            opacity: 1;
+        }
+        .footer-note {
+            margin-top: 18px;
+            text-align: center;
+            color: #6e8aa3;
+            font-size: 0.85rem;
+            font-weight: 400;
+        }
+        .error-msg {
+            color: #c52a2a;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            padding-left: 12px;
+            font-weight: 500;
+        }
+        @media (max-width: 550px) {
+            .calculator-card { padding: 22px 18px; }
+            .result-panel { flex-direction: column; align-items: stretch; }
+            .result-value { font-size: 1.8rem; justify-content: center; }
+            .action-row { flex-wrap: wrap; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="calculator-card">
+    <h1>
+        📊 累加计算器
+        <span>粘贴即算</span>
+    </h1>
+    <div class="subhead">
+        每行一个数字，也支持空格、逗号或制表符分隔 —— 自动识别所有数值
+    </div>
+
+    <div class="input-area">
+        <label for="numbersInput">
+            <i>📋</i> 粘贴数字 (一行一个，任意分隔)
+        </label>
+        <textarea id="numbersInput" placeholder="例如：
+4000
+2673
+740
+385
+2300
+...
+或者用空格分隔：4000 2673 740 385
+也可以混用逗号：4000, 2673, 740"></textarea>
+        <div class="action-row">
+            <button id="clearBtn" title="清空输入和结果">🗑️ 清空</button>
+            <button id="calcBtn" class="primary-btn" title="累加所有数字">➕ 计算总和</button>
+        </div>
+        <div id="errorMsg" class="error-msg"></div>
+    </div>
+
+    <div class="result-panel">
+        <div class="result-label">
+            <i>🧮</i> 累加结果
+        </div>
+        <div class="result-value" id="resultDisplay">
+            <span id="sumValue">0</span>
+            <small id="countHint"></small>
+        </div>
+        <button id="copyResultBtn" class="copy-btn" title="复制结果">📎 复制</button>
+        <span id="copyFeedback" class="copy-feedback">✓ 已复制</span>
+    </div>
+    <div class="footer-note">
+        ✨ 自动识别整数、小数、负数；自动忽略非数字内容
+    </div>
+</div>
+
+<script>
+    (function() {
+        // DOM 元素
+        const textarea = document.getElementById('numbersInput');
+        const calcBtn = document.getElementById('calcBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const sumValueSpan = document.getElementById('sumValue');
+        const countHintSpan = document.getElementById('countHint');
+        const copyBtn = document.getElementById('copyResultBtn');
+        const copyFeedback = document.getElementById('copyFeedback');
+        const errorMsgDiv = document.getElementById('errorMsg');
+
+        // 当前累加结果 (原始数值)
+        let currentSum = 0;
+
+        // ---- 工具函数：从文本中提取所有数字（支持小数、负数） ----
+        function extractNumbers(text) {
+            if (!text || text.trim() === '') return [];
+
+            // 使用正则匹配所有可能的数字（含负数、小数、科学计数法可选）
+            // 匹配规则：可选负号，整数部分，可选小数点+数字，可选科学计数法（暂不支持，简单起见不处理e）
+            // 但现实场景一般就整数和小数；为了包容性，支持负号
+            const numberRegex = /-?\d+(?:\.\d+)?/g;
+            const matches = text.match(numberRegex);
+            if (!matches) return [];
+
+            // 转换为数字，过滤掉NaN（理论上不会出现，但保留校验）
+            return matches.map(m => parseFloat(m)).filter(n => !isNaN(n));
+        }
+
+        // ---- 核心累加逻辑 ----
+        function calculateSum() {
+            const rawText = textarea.value;
+            const numbers = extractNumbers(rawText);
+
+            // 清空错误信息
+            errorMsgDiv.textContent = '';
+
+            if (numbers.length === 0) {
+                // 没有识别到任何数字
+                currentSum = 0;
+                sumValueSpan.textContent = '0';
+                countHintSpan.textContent = '';
+                errorMsgDiv.textContent = '⚠️ 未找到有效的数字，请检查输入内容。';
+                return;
+            }
+
+            // 累加 (使用reduce避免浮点误差累积? 但reduce是逐个加，按顺序，一般够用)
+            // 对于小数精度，JS本身会有浮点误差，但大多数情况下可接受。不做特殊处理。
+            const total = numbers.reduce((acc, val) => acc + val, 0);
+
+            // 格式化显示：如果是整数，显示为整数；如果有小数，保留最多8位小数并去掉末尾0
+            let displayValue;
+            if (Number.isInteger(total)) {
+                displayValue = total.toString();
+            } else {
+                // 保留合理位数，并移除尾随零
+                displayValue = parseFloat(total.toFixed(8)).toString();
+            }
+
+            currentSum = total;
+            sumValueSpan.textContent = displayValue;
+            countHintSpan.textContent = `(${numbers.length} 个数字)`;
+            // 在控制台也可查看详情 (方便调试)
+            console.log('累加数字列表:', numbers, '总和:', total);
+        }
+
+        // ---- 复制结果到剪贴板 ----
+        function copyResult() {
+            const resultText = sumValueSpan.textContent;
+            if (!resultText || resultText === '0') {
+                // 如果当前是0，也可以复制（或者提示无结果？但复制0也有意义）
+                // 我们直接复制显示的值
+            }
+            // 使用现代剪贴板API
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(resultText).then(() => {
+                    showCopyFeedback();
+                }).catch(err => {
+                    console.warn('复制失败:', err);
+                    fallbackCopy(resultText);
+                });
+            } else {
+                fallbackCopy(resultText);
+            }
+        }
+
+        function fallbackCopy(text) {
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showCopyFeedback();
+            } catch (err) {
+                console.error('复制失败:', err);
+                alert('无法复制结果，请手动复制。');
+            }
+        }
+
+        function showCopyFeedback() {
+            copyFeedback.classList.add('show');
+            setTimeout(() => {
+                copyFeedback.classList.remove('show');
+            }, 1800);
+        }
+
+        // ---- 清空输入和结果 ----
+        function clearAll() {
+            textarea.value = '';
+            currentSum = 0;
+            sumValueSpan.textContent = '0';
+            countHintSpan.textContent = '';
+            errorMsgDiv.textContent = '';
+            // 聚焦到输入框
+            textarea.focus();
+        }
+
+        // ---- 初始化事件监听 ----
+        function init() {
+            // 点击计算按钮
+            calcBtn.addEventListener('click', calculateSum);
+
+            // 点击清空按钮
+            clearBtn.addEventListener('click', clearAll);
+
+            // 点击复制按钮
+            copyBtn.addEventListener('click', copyResult);
+
+            // 额外优化：在textarea中按Ctrl+Enter(或Cmd+Enter)快速计算
+            textarea.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    calculateSum();
+                }
+            });
+
+            // 页面加载完成后自动聚焦到输入框
+            textarea.focus();
+        }
+
+        // 启动
+        init();
+    })();
+</script>
+</body>
+</html>
